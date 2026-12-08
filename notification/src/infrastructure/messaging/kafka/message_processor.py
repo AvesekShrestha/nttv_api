@@ -4,6 +4,9 @@ import logging
 from confluent_kafka import Consumer, Message, Producer
 from pydantic import ValidationError
 
+from src.application.exceptions.delivery_exception import (
+    PermanentDeliveryError,
+)
 from src.infrastructure.messaging.kafka.dead_letter import (
     publish_dead_letter,
 )
@@ -16,9 +19,6 @@ from src.infrastructure.messaging.kafka.message_parser import (
     parse_message,
 )
 from src.infrastructure.messaging.kafka.retry_policy import RetryPolicy
-from src.application.exceptions.delivery_exception import (
-    PermanentDeliveryError,
-)
 
 logger = logging.getLogger(__name__)
 

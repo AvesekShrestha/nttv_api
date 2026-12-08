@@ -35,8 +35,7 @@ class TicketReassignedHandler:
         self.source_topic = source_topic
 
         self.event_model: (
-            type[TicketForwardedEvent]
-            | type[TicketEscalatedEvent]
+            type[TicketForwardedEvent | TicketEscalatedEvent]
         )
 
         if event_type == "ticket.forwarded":

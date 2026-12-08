@@ -1,7 +1,7 @@
 import asyncio
 import base64
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from confluent_kafka import KafkaError, Message, Producer
 
@@ -37,7 +37,7 @@ def _publish_dead_letter(
         "source_topic": topic,
         "source_partition": partition,
         "source_offset": offset,
-        "failed_at": datetime.now(timezone.utc).isoformat(),
+        "failed_at": datetime.now(UTC).isoformat(),
         "error_type": type(error).__name__,
         "attempts": attempts,
     }
@@ -68,7 +68,7 @@ def _publish_dead_letter(
 
     producer.produce(
         topic=dead_letter_topic,
-        key=f"{topic}:{partition}:{offset}".encode("utf-8"),
+        key=f"{topic}:{partition}:{offset}".encode(),
         value=json.dumps(record).encode("utf-8"),
         on_delivery=on_delivery,
     )

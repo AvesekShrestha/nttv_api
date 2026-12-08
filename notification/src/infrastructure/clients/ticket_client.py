@@ -15,7 +15,6 @@ from src.application.shared.ticket_client_interface import (
     TicketClientInterface,
 )
 
-
 ResponseModel = TypeVar("ResponseModel", bound=BaseModel)
 
 

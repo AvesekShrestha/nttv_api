@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from sqlalchemy import insert
@@ -93,7 +93,7 @@ class InboxRepository(InboxRepositoryInterface):
 
         async with self.session.begin():
             statement = (
-                pg_insert(ProcessedEventModel.__table__)
+                pg_insert(ProcessedEventModel)
                 .values(
                     source_topic=request.source_topic,
                     event_id=request.event_id,
@@ -111,7 +111,7 @@ class InboxRepository(InboxRepositoryInterface):
             if result.scalar_one_or_none() is None:
                 return False
 
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
             inbox_rows = []
             delivery_rows = []
 
@@ -149,13 +149,13 @@ class InboxRepository(InboxRepositoryInterface):
                     )
 
             await self.session.execute(
-                insert(InboxNotificationModel.__table__),
+                insert(InboxNotificationModel),
                 inbox_rows,
             )
 
             if delivery_rows:
                 await self.session.execute(
-                    insert(NotificationDeliveryModel.__table__),
+                    insert(NotificationDeliveryModel),
                     delivery_rows,
                 )
 

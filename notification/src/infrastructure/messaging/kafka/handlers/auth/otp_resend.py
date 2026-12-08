@@ -7,11 +7,11 @@ from src.config.settings import settings
 from src.infrastructure.messaging.kafka.events.auth.auth_event import (
     OtpResendEvent,
 )
-from src.infrastructure.providers.smtp.smtp_email_sender import (
-    SmtpEmailSender,
-)
 from src.infrastructure.messaging.kafka.handlers.auth.shared import (
     deliver_auth_email,
+)
+from src.infrastructure.providers.smtp.smtp_email_sender import (
+    SmtpEmailSender,
 )
 
 

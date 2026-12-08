@@ -1,6 +1,6 @@
-from sqlalchemy import exists, select, update,or_, and_ 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
+from sqlalchemy import and_, exists, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -125,7 +125,7 @@ class NotificationRepository(NotificationRepositoryInterface):
         return bool(result.scalar()) 
 
     async def claim_for_delivery(self, notification_id: str) -> bool:
-        retry_before = datetime.now(timezone.utc) - timedelta(minutes=5)
+        retry_before = datetime.now(UTC) - timedelta(minutes=5)
     
         result = await self.session.execute(
             update(NotificationModel)
@@ -159,7 +159,7 @@ class NotificationRepository(NotificationRepositoryInterface):
         self,
         limit: int = 50,
     ) -> list[str]:
-        retry_before = datetime.now(timezone.utc) - timedelta(minutes=5)
+        retry_before = datetime.now(UTC) - timedelta(minutes=5)
     
         result = await self.session.execute(
             select(NotificationModel.id)

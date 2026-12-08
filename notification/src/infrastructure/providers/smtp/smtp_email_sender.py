@@ -10,7 +10,6 @@ from src.application.exceptions.delivery_exception import (
 )
 from src.application.shared.email_sender_interface import EmailSenderInterface
 from src.config.settings import Settings
-
 from src.infrastructure.providers.smtp.email_template import (
     render_email_html,
 )

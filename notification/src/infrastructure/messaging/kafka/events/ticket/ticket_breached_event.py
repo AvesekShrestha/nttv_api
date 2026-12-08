@@ -11,6 +11,11 @@ class TicketBreachedData(EventModel):
     ticket_id: str = Field(min_length=1)
     assignment_id: str = Field(min_length=1)
 
+    sla_type: Literal["ACKNOWLEDGMENT", "RESOLUTION"]
+    agent_id: str | None = None
+    team_id: str | None = None
+    deadline_at: AwareDatetime
+
 
 class TicketBreachedEvent(EventModel):
     id: str = Field(min_length=1)

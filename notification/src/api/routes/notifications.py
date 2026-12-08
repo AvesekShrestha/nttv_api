@@ -12,7 +12,6 @@ from src.application.interfaces.inbox_access_repository_interface import (
     InboxAccessRepositoryInterface,
 )
 
-
 router = APIRouter(
     prefix="/notifications",
     tags=["Notifications"],

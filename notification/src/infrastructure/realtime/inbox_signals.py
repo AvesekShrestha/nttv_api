@@ -4,7 +4,6 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-
 SIGNAL_CHANNEL = "ntc_inbox_changes"
 ChangeReason = Literal["created", "read", "read_all"]
 

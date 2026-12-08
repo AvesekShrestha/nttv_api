@@ -1,6 +1,6 @@
-import pytest
-
 from unittest.mock import AsyncMock, MagicMock
+
+import pytest
 
 from src.application.delivery.delivery_service import DeliveryService
 from src.application.exceptions.delivery_exception import DeliveryError

@@ -1,6 +1,6 @@
-import pytest
-
 from unittest.mock import MagicMock
+
+import pytest
 
 from src.infrastructure.messaging.kafka.message_parser import (
     InvalidMessageError,
