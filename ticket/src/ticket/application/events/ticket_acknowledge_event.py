@@ -13,7 +13,7 @@ class TicketAcknowledgedEvent(BaseModel):
 
     agent_id: str
 
-    team_id: str | None
+    team_id: str
 
     assigned_at: datetime
 

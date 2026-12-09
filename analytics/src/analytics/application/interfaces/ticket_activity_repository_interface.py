@@ -1,30 +1,28 @@
 from abc import ABC, abstractmethod
-from typing import Optional
 
-from analytics.domain.ticket_activity.entity.ticket_activity_entity import (
-    TicketActivityEntity,
+from analytics.application.ticket_activity.dto.ticket_activity_dto import (
+    TicketActivityDTO,
 )
+from analytics.application.ticket_activity.dto.ticket_activity_query_dto import (
+    AgentActivitySummaryQueryDTO,
+)
+from analytics.domain.ticket_activity.entity.ticket_activity_entity import TicketActivityEntity
 
 
 class ITicketActivityRepository(ABC):
 
     @abstractmethod
-    async def save(
-        self,
-        activity: TicketActivityEntity,
-    ) -> None:
+    async def get_by_id(self, activity_id : str) -> TicketActivityEntity | None: 
         pass
 
     @abstractmethod
-    async def get_by_source_event_id(
-        self,
-        source_event_id: str,
-    ) -> Optional[TicketActivityEntity]:
+    async def save(self, entity : TicketActivityEntity) -> None : 
         pass
 
     @abstractmethod
-    async def get_by_ticket_id(
+    async def get_by_ticket_and_agent(
         self,
         ticket_id: str,
-    ) -> list[TicketActivityEntity]:
+        agent_id: str,
+    ) -> list[TicketActivityDTO]:
         pass

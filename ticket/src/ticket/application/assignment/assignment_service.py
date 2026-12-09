@@ -121,6 +121,7 @@ class AssignmentService(IAssignmentService):
         teams: list[TeamAssignmentDTO],
     ) -> None:
         team_ids = [team.team_id for team in teams]
+        print(team_ids)
 
         if len(team_ids) != len(set(team_ids)):
             raise InvalidReassignmentRequest("Duplicate team IDs are not allowed")

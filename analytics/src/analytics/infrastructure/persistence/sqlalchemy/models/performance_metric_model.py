@@ -78,11 +78,3 @@ class PerformanceMetricModel(Base):
     resolution_sla_breached: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
     )
-
-    total_acknowledgment_seconds: Mapped[int] = mapped_column(
-        BigInteger, nullable=False, default=0, server_default="0"
-    )
-
-    total_resolution_seconds: Mapped[int] = mapped_column(
-        BigInteger, nullable=False, default=0, server_default="0"
-    )

@@ -1,5 +1,9 @@
 from datetime import date, datetime, timedelta
 from operator import add
+from typing import Awaitable
+
+from sqlalchemy import true
+from sqlalchemy.sql.base import _entity_namespace_key
 
 from authentication.application.dto.otp_dto import OTPResendDTO, OTPVerifyDTO
 from authentication.application.events.otp_event import OTPResendEvent
@@ -289,6 +293,13 @@ class AuthService(IAuthService):
 
         otp.mark_consumed()
 
+        user: UserAggregrate | None = await self._user_repository.get_by_email(payload.email)
+
+        if user is None: raise UserNotFound(f"User with email : {payload.email} not found")
+
+        user.change_activation(activation=True);
+
+        await self._user_repository.update(user)
         await self._otp_repository.update(otp)
         await self._unit_of_work.commit()
 

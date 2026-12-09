@@ -4,6 +4,7 @@ from dependency_injector import containers, providers
 from analytics.application import dispatcher
 from analytics.application.analytics_event.analytics_event_processor import EventProcessor
 from analytics.application.analytics_event.analytics_event_service import AnalyticsEventService
+from analytics.application.assignment_analytics.assignment_service import AssignmentAnalyticsService
 from analytics.application.ticket_activity.ticket_activity_service import TicketActivityService
 from analytics.application.ticket_analytics.ticket_analytics_service import (
     TicketAnalyticsService,
@@ -12,11 +13,11 @@ from analytics.application.performance_metric.performance_metric_service import 
     PerformanceMetricService,
 )
 from analytics.application.agent_score.agent_score_service import AgentScoreService
-from analytics.application.dashboard.dashboard_service import DashboardService
 from analytics.infrastructure.messaging.kafka.consumer import EventIngestion
 from analytics.infrastructure.persistence.sqlalchemy.repositories.analytics_event_repository import (
     AnalyticsEventRepository,
 )
+from analytics.infrastructure.persistence.sqlalchemy.repositories.assignment_analytics_repository import AssignmentAnalyticsRepository
 from analytics.infrastructure.persistence.sqlalchemy.repositories.ticket_analytics_repository import (
     TicketAnalyticsRepository,
 )
@@ -75,22 +76,19 @@ class Container(containers.DeclarativeContainer):
     )
 
     performance_metric_repository = providers.Factory(
-        PerformanceMetricRepository, session=session, id_generator=id_generator
+        PerformanceMetricRepository, session=session
+    )
+
+    assignment_analytics_repository = providers.Factory(
+        AssignmentAnalyticsRepository,
+        session=session
     )
 
     agent_score_repository = providers.Factory(AgentScoreRepository, session=session)
 
-    dashboard_service = providers.Factory(
-        DashboardService,
-        ticket_analytics_repository=ticket_analytics_repository,
-        agent_score_repository=agent_score_repository,
-        performance_metric_repository=performance_metric_repository,
-    )
-
     ticket_analytics_service = providers.Factory(
         TicketAnalyticsService,
-        ticket_analytics_repository=ticket_analytics_repository,
-        unit_of_work=unit_of_work,
+        ticket_analytics_repository=ticket_analytics_repository
     )
 
     performance_metric_service = providers.Factory(
@@ -108,6 +106,11 @@ class Container(containers.DeclarativeContainer):
         ticket_activity_repository=ticket_activity_repository,
     )
 
+    assignment_analytics_service = providers.Factory(
+        AssignmentAnalyticsService,
+        assignment_analytics_repository=assignment_analytics_repository
+    )
+
     ticket_created_handler = providers.Factory(
         TicketCreatedHandler,
         ticket_analytics_repository=ticket_analytics_repository,
@@ -117,6 +120,7 @@ class Container(containers.DeclarativeContainer):
         TicketDispatchedHandler,
         ticket_activity_repository=ticket_activity_repository,
         ticket_analytics_repository=ticket_analytics_repository,
+        assignment_analytics_repository=assignment_analytics_repository,
         id_generator=id_generator,
     )
 
@@ -124,6 +128,7 @@ class Container(containers.DeclarativeContainer):
         TicketAcknowledgedHandler,
         ticket_activity_repository=ticket_activity_repository,
         ticket_analytics_repository=ticket_analytics_repository,
+        assignment_analytics_repository=assignment_analytics_repository,
         performance_metric_repository=performance_metric_repository,
         agent_score_repository=agent_score_repository,
         id_generator=id_generator,
@@ -133,6 +138,7 @@ class Container(containers.DeclarativeContainer):
         TicketForwardedHandler,
         ticket_activity_repository=ticket_activity_repository,
         ticket_analytics_repository=ticket_analytics_repository,
+        assignment_analytics_repository=assignment_analytics_repository,
         performance_metric_repository=performance_metric_repository,
         agent_score_repository=agent_score_repository,
         id_generator=id_generator,
@@ -142,6 +148,7 @@ class Container(containers.DeclarativeContainer):
         TicketEscalatedHandler,
         ticket_activity_repository=ticket_activity_repository,
         ticket_analytics_repository=ticket_analytics_repository,
+        assignment_analytics_repository=assignment_analytics_repository,
         performance_metric_repository=performance_metric_repository,
         agent_score_repository=agent_score_repository,
         id_generator=id_generator,
@@ -151,6 +158,7 @@ class Container(containers.DeclarativeContainer):
         TicketCompletedHandler,
         ticket_activity_repository=ticket_activity_repository,
         ticket_analytics_repository=ticket_analytics_repository,
+        assignment_analytics_repository=assignment_analytics_repository,
         performance_metric_repository=performance_metric_repository,
         agent_score_repository=agent_score_repository,
         id_generator=id_generator,
@@ -164,6 +172,14 @@ class Container(containers.DeclarativeContainer):
         id_generator=id_generator,
     )
 
+    analytics_event_service = providers.Factory(
+        AnalyticsEventService,
+        analytics_event_repository=analytics_event_repository,
+        id_generator=id_generator,
+        datetime_provider=datetime_provider,
+        unit_of_work=unit_of_work
+    )
+
     event_handlers = providers.List(
         ticket_created_handler,
         ticket_dispatched_handler,
@@ -174,19 +190,12 @@ class Container(containers.DeclarativeContainer):
         sla_breached_handler,
     )
 
-    analytics_event_service = providers.Factory(
-        AnalyticsEventService,
-        analytics_event_repository=analytics_event_repository,
-        id_generator=id_generator,
-        datetime_provider=datetime_provider,
-        unit_of_work=unit_of_work
-    )
-
     event_dispatcher = providers.Factory(EventDispatcher, handlers=event_handlers)
 
     event_ingestion = providers.Factory(
         EventIngestion,
         analytics_event_service=analytics_event_service,
+        unit_of_work=unit_of_work
     )
 
     event_processor = providers.Factory(
@@ -195,6 +204,5 @@ class Container(containers.DeclarativeContainer):
         event_dispatcher=event_dispatcher,
         unit_of_work=unit_of_work
     )
-
 
 container = Container()

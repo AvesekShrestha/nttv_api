@@ -65,11 +65,8 @@ class Dispatcher:
                     if payload is None:
                         raise ValueError("Kafka message payload is empty")
 
-                    # Decode the common envelope without validating
-                    # the event-specific data yet.
                     envelope = KafkaEvent[dict].model_validate_json(payload)
 
-                    # This consumer only handles ticket.created.
                     if envelope.event_type != "ticket.created":
                         print(f"Ignoring event: {envelope.event_type}")
 

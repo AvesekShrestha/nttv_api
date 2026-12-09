@@ -19,7 +19,7 @@ class EventProcessor:
         self,
         analytics_event_service: IAnalyticsEventService,
         event_dispatcher: EventDispatcher,
-        unit_of_work : IUnitOfWork,
+        unit_of_work: IUnitOfWork,
         batch_size: int = 10,
         polling_interval: float = 2.0,
     ):
@@ -53,10 +53,13 @@ class EventProcessor:
 
                     await self._process_event(stored_event)
 
-                await self.unit_of_work.commit()
+                    await self.unit_of_work.commit()
 
         except (ApplicationException, DomainException) as e:
             logger.exception(e.message)
+
+        except Exception:
+            logger.exception("Unexpected error in analytics event processor")
 
         finally:
             logger.info("Analytics event processor stopped")
@@ -80,6 +83,20 @@ class EventProcessor:
                 stored_event.event_id,
             )
 
+        except (ApplicationException, DomainException) as error:
+
+            logger.exception(
+                "Application/domain error processing event: %s",
+                stored_event.event_id,
+            )
+
+            await self.unit_of_work.rollback()
+
+            await self._mark_event_failed(
+                event_id=stored_event.event_id,
+                error=error.message,
+            )
+
         except Exception as error:
 
             logger.exception(
@@ -87,7 +104,40 @@ class EventProcessor:
                 stored_event.event_id,
             )
 
-            await self._analytics_event_service.mark_as_failed(
+            # Roll back the failed projection transaction.
+            await self.unit_of_work.rollback()
+
+            # Mark the event as failed in a clean transaction.
+            await self._mark_event_failed(
                 event_id=stored_event.event_id,
                 error=str(error),
             )
+
+    async def _mark_event_failed(
+        self,
+        event_id: str,
+        error: str,
+    ) -> None:
+
+        try:
+            await self._analytics_event_service.mark_as_failed(
+                event_id=event_id,
+                error=error,
+            )
+
+            logger.warning(
+                "Event marked as FAILED: %s | Error: %s",
+                event_id,
+                error,
+            )
+
+        except Exception:
+            logger.exception(
+                "Could not mark event as FAILED: %s",
+                event_id,
+            )
+
+            await self.unit_of_work.rollback()
+
+            raise
+

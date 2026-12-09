@@ -45,7 +45,7 @@ class OTPRepository(IOTPRepository) :
     async def update(self, aggregate: OTPAggregate) -> OTPAggregate:
 
         otp = OTPMapper.to_model(aggregate)
-        self.session.add(otp)
+        await self.session.merge(otp)
         await self.session.flush()
 
         return OTPMapper.to_domain(otp)

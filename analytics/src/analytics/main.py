@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from analytics.api.v1.analytics_router import router as analytics_router
+from analytics.api import router
 from analytics.api.middlewares import setup_exception_handlers, setup_middlewares
 
 
@@ -9,7 +9,7 @@ def create_app() -> FastAPI:
     setup_middlewares(app)
     setup_exception_handlers(app)
 
-    app.include_router(analytics_router, prefix="/api/v1")
+    app.include_router(router, prefix="/api/v1")
 
     return app
 

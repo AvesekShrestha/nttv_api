@@ -11,6 +11,7 @@ from analytics.infrastructure.persistence.sqlalchemy.models.analytics_event_mode
 from analytics.infrastructure.persistence.sqlalchemy.models.performance_metric_model import PerformanceMetricModel
 from analytics.infrastructure.persistence.sqlalchemy.models.ticket_activity_model import TicketActivityModel
 from analytics.infrastructure.persistence.sqlalchemy.models.ticket_analytics_model import TicketAnalyticsModel
+from analytics.infrastructure.persistence.sqlalchemy.models.assignment_analytics_model import AssignmentAnalyticsModel
 from analytics.config import settings
 
 config = context.config

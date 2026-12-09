@@ -54,15 +54,6 @@ class SLABreachedHandler(IEventHandler):
                 f"Required attribute is missing or null in ticket.sla_breached event: {e}"
             )
 
-        # 1. Idempotency check
-        existing_activity = (
-            await self._ticket_activity_repository.get_by_source_event_id(event.id)
-        )
-
-        if existing_activity is not None:
-            return
-
-        # 2. Create SLA breach activity
         activity = TicketActivityEntity.create(
             activity_id=self._id_generator.generate_random_id(),
             source_event_id=event.id,

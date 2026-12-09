@@ -48,7 +48,7 @@ class TicketAnalyticsModel(Base):
         nullable=True
     )
 
-    resolution_duration_seconds: Mapped[Optional[int]] = mapped_column(
-        Integer,
+    resolved_by : Mapped[Optional[str]] = mapped_column(
+        String(50),
         nullable=True
     )

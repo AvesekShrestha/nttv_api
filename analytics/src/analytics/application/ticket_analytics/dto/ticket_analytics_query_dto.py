@@ -9,6 +9,7 @@ class TicketAnalyticsQueryDTO(BaseModel):
 
     start_date: date | None = None
     end_date: date | None = None
+    user_id : str | None = None
 
     @model_validator(mode="after")
     def validate_date_range(self):

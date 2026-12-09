@@ -15,7 +15,7 @@ class TicketAnalyticsMapper:
             current_status=entity.current_status,
             created_at=entity.created_at,
             resolved_at=entity.resolved_at,
-            resolution_duration_seconds=entity.resolution_duration_seconds,
+            resolved_by=entity.resolved_by
         )
 
     @staticmethod
@@ -28,5 +28,5 @@ class TicketAnalyticsMapper:
             current_status=model.current_status,
             created_at=model.created_at,
             resolved_at=model.resolved_at,
-            resolution_duration_seconds=model.resolution_duration_seconds,
+            resolved_by=model.resolved_by
         )

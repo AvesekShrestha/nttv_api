@@ -16,8 +16,6 @@ class PerformanceMetricEntity(Entity[str]):
         acknowledgment_sla_breached: int = 0,
         resolution_sla_eligible: int = 0,
         resolution_sla_breached: int = 0,
-        total_acknowledgment_seconds: int = 0,
-        total_resolution_seconds: int = 0,
     ):
         super().__init__(metric_id)
 
@@ -35,9 +33,6 @@ class PerformanceMetricEntity(Entity[str]):
 
         self._resolution_sla_eligible = resolution_sla_eligible
         self._resolution_sla_breached = resolution_sla_breached
-
-        self._total_acknowledgment_seconds = total_acknowledgment_seconds
-        self._total_resolution_seconds = total_resolution_seconds
 
     @staticmethod
     def create(
@@ -96,23 +91,12 @@ class PerformanceMetricEntity(Entity[str]):
     def resolution_sla_breached(self) -> int:
         return self._resolution_sla_breached
 
-    @property
-    def total_acknowledgment_seconds(self) -> int:
-        return self._total_acknowledgment_seconds
+    def record_ticket_received(self):
+        self._tickets_received += 1
 
-    @property
-    def total_resolution_seconds(self) -> int:
-        return self._total_resolution_seconds
-
-    def record_ticket_acknowledged(
-        self, acknowledgment_seconds: int, sla_breached: bool
-    ):
+    def record_ticket_acknowledged(self):
         self._tickets_acknowledged += 1
         self._acknowledgment_sla_eligible += 1
-        self._total_acknowledgment_seconds += acknowledgment_seconds
-
-        if sla_breached:
-            self._acknowledgment_sla_breached += 1
 
     def record_ticket_forwarded(self):
         self._tickets_forwarded += 1
@@ -130,13 +114,6 @@ class PerformanceMetricEntity(Entity[str]):
 
     def record_ticket_resolved(
         self,
-        resolution_seconds: int,
-        sla_breached: bool,
     ) -> None:
-
         self._tickets_resolved += 1
         self._resolution_sla_eligible += 1
-        self._total_resolution_seconds += resolution_seconds
-
-        if sla_breached:
-            self._resolution_sla_breached += 1
