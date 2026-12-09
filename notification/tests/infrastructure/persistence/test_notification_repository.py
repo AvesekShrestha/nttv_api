@@ -1,6 +1,6 @@
-import pytest
-
 from unittest.mock import AsyncMock, MagicMock
+
+import pytest
 
 from src.infrastructure.persistence.sqlalchemy.repositories.notification_repository import (
     NotificationRepository,

@@ -12,11 +12,10 @@ from fastapi import (
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.api.authentication import authenticate_access_token
+from src.config.settings import settings
 from src.infrastructure.realtime.connection_manager import (
     ConnectionManager,
 )
-from src.config.settings import settings
-
 
 logger = logging.getLogger(__name__)
 

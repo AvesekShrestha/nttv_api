@@ -1,8 +1,8 @@
-import pytest
 
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
 from pydantic import BaseModel, ValidationError
 
 from src.infrastructure.messaging.kafka.message_processor import (
@@ -98,12 +98,10 @@ async def test_invalid_schema_goes_to_dlt(
     class TestEvent(BaseModel):
         event_id: str
 
-    try:
+    with pytest.raises(ValidationError) as exc_info:
         TestEvent.model_validate({})
-    except ValidationError as exc:
-        validation_error = exc
 
-    router.dispatch.side_effect = validation_error
+    router.dispatch.side_effect = exc_info.value
     message = make_message()
 
     with patch(
@@ -190,11 +188,10 @@ async def test_dlt_failure_does_not_commit(
         "src.infrastructure.messaging.kafka.message_processor.publish_dead_letter",
         new_callable=AsyncMock,
         side_effect=RuntimeError("DLT unavailable"),
-    ):
-        with pytest.raises(RuntimeError, match="DLT unavailable"):
-            await process_message(
-                consumer, producer, router, message, retry_policy
-            )
+    ), pytest.raises(RuntimeError, match="DLT unavailable"):
+        await process_message(
+            consumer, producer, router, message, retry_policy
+        )
 
     consumer.commit.assert_not_called()
 

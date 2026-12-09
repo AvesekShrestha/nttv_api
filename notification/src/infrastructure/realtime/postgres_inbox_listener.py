@@ -1,3 +1,4 @@
+
 import asyncio
 import logging
 
@@ -9,10 +10,9 @@ from src.infrastructure.realtime.connection_manager import (
     ConnectionManager,
 )
 from src.infrastructure.realtime.inbox_signals import (
-    InboxSignal,
     SIGNAL_CHANNEL,
+    InboxSignal,
 )
-
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +52,7 @@ class PostgresInboxListener:
     async def _connect(self) -> None:
         connection = await asyncpg.connect(
             dsn=self._dsn,
-            timeout=10.0,
+            timeout=10,
             command_timeout=10.0,
         )
 
@@ -123,7 +123,7 @@ class PostgresInboxListener:
                     ),
                 )
 
-            except Exception as exc:
+            except Exception as exc: # noqa: BLE001
                 self._resync_needed = True
                 logger.error(
                     "Inbox signal delivery failed: %s",
@@ -158,7 +158,7 @@ class PostgresInboxListener:
                 except asyncio.CancelledError:
                     raise
 
-                except Exception as exc:
+                except Exception as exc: # noqa: BLE001
                     logger.warning(
                         "Inbox listener reconnect failed: %s",
                         type(exc).__name__,

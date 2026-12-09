@@ -1,6 +1,6 @@
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from src.domain.exceptions.invalid_notification_state import (
     InvalidNotificationStateError,
@@ -77,7 +77,7 @@ class NotificationAggregrate(AggregrateRoot[str]):
             _channel=channel,
             _subject=subject,
             _message=message,
-            _created_at=datetime.now(timezone.utc),
+            _created_at=datetime.now(UTC),
         )
 
     def mark_as_sending(self) -> None:
@@ -100,7 +100,7 @@ class NotificationAggregrate(AggregrateRoot[str]):
             )
 
         self._status = NotificationStatus.SENT
-        self._sent_at = datetime.now(timezone.utc)
+        self._sent_at = datetime.now(UTC)
 
     def mark_as_failed(self, error: str) -> None:
         if self._status != NotificationStatus.SENDING:
@@ -110,5 +110,5 @@ class NotificationAggregrate(AggregrateRoot[str]):
 
         self._status = NotificationStatus.FAILED
         self._last_error = error
-        self._failed_at = datetime.now(timezone.utc)
+        self._failed_at = datetime.now(UTC)
 

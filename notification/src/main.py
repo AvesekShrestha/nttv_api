@@ -1,14 +1,14 @@
 from contextlib import asynccontextmanager
-from fastapi.middleware.cors import CORSMiddleware
 
 import httpx
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-from src.api.routes.notifications import (
-    router as notifications_router,
-)
 from src.api.routes.notification_websocket import (
     router as websocket_router,
+)
+from src.api.routes.notifications import (
+    router as notifications_router,
 )
 from src.config.settings import settings
 from src.infrastructure.persistence.sqlalchemy.database import (

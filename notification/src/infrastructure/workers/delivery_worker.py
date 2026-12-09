@@ -1,10 +1,8 @@
+
 import argparse
 import asyncio
-import getpass
 import logging
-from pathlib import Path
 import signal
-import sys
 
 import httpx
 
@@ -17,10 +15,6 @@ from src.application.exceptions.delivery_exception import (
 from src.config.settings import settings
 from src.infrastructure.clients.recipient_email_client import (
     RecipientEmailClient,
-)
-from src.infrastructure.clients.worker_auth_session import (
-    WorkerAuthenticationError,
-    WorkerAuthSession,
 )
 from src.infrastructure.persistence.sqlalchemy.database import (
     SessionLocal,
@@ -37,17 +31,13 @@ logger = logging.getLogger(__name__)
 
 
 async def process_pending_notifications(
-    auth: WorkerAuthSession,
     http_client: httpx.AsyncClient,
     email_sender: SmtpEmailSender,
     stop: asyncio.Event,
     *,
     delivery_id: str | None = None,
 ) -> int:
-    # Verify authentication before touching the queue.
-    await auth.refresh()
-
-    # A targeted run must not modify other delivery jobs.
+    # Recover abandoned claims before processing the queue.
     if delivery_id is None:
         async with SessionLocal() as session:
             recovered = await DeliveryRepository(
@@ -63,18 +53,12 @@ async def process_pending_notifications(
     processed = 0
     limit = 1 if delivery_id is not None else 50
 
+    # Create the recipient resolver once per batch.
+    resolver = RecipientEmailClient(http_client)
+
     for _ in range(limit):
         if stop.is_set():
             break
-
-        # Refresh before claiming so authentication failures
-        # do not consume delivery attempts.
-        token = await auth.refresh()
-
-        resolver = RecipientEmailClient(
-            http_client,
-            access_token=token,
-        )
 
         try:
             async with SessionLocal() as session:
@@ -85,12 +69,13 @@ async def process_pending_notifications(
                 )
 
                 claimed = await service.deliver_next(
-                    delivery_id=delivery_id
+                    delivery_id=delivery_id,
                 )
 
         except DeliveryClaimLostError:
             logger.warning(
-                "Delivery claim changed; skipping stale attempt"
+                "Delivery claim changed; "
+                "skipping stale attempt"
             )
             continue
 
@@ -102,7 +87,9 @@ async def process_pending_notifications(
     return processed
 
 
-async def run_worker(args: argparse.Namespace) -> None:
+async def run_worker(
+    args: argparse.Namespace,
+) -> None:
     if settings.delivery_worker_interval <= 0:
         raise ValueError(
             "delivery_worker_interval must be positive"
@@ -113,64 +100,37 @@ async def run_worker(args: argparse.Namespace) -> None:
         timeout=settings.authentication_api_timeout_seconds,
         follow_redirects=False,
     ) as client:
-        auth = WorkerAuthSession(
-            client,
-            args.session_file,
-        )
 
-        email = None
-        password = None
-
-        if not args.session_file.exists():
-            email = settings.delivery_worker_email
-            password = (
-                settings.delivery_worker_password
-                .get_secret_value()
-            )
-
-            if not email or not password:
-                if not sys.stdin.isatty():
-                    raise WorkerAuthenticationError(
-                        "Set DELIVERY_WORKER_EMAIL and "
-                        "DELIVERY_WORKER_PASSWORD for first "
-                        "login without a terminal"
-                    )
-
-                email = email or input(
-                    "Worker account email: "
-                ).strip()
-
-                password = password or getpass.getpass(
-                    "Worker account password: "
-                )
-
-        await auth.start(
-            email=email,
-            password=password,
-        )
-        del password
+        email_sender = SmtpEmailSender(settings)
 
         stop = asyncio.Event()
         loop = asyncio.get_running_loop()
-        signals = (signal.SIGINT, signal.SIGTERM)
+
+        installed_signals: list[signal.Signals] = []
 
         try:
-            for sig in signals:
-                loop.add_signal_handler(sig, stop.set)
-
-            email_sender = SmtpEmailSender(settings)
+            for sig in (
+                signal.SIGINT,
+                signal.SIGTERM,
+            ):
+                loop.add_signal_handler(
+                    sig,
+                    stop.set,
+                )
+                installed_signals.append(sig)
 
             logger.info(
-                "Delivery worker authenticated and started"
+                "Delivery worker started"
             )
 
             while not stop.is_set():
-                processed = await process_pending_notifications(
-                    auth,
-                    client,
-                    email_sender,
-                    stop,
-                    delivery_id=args.delivery_id,
+                processed = (
+                    await process_pending_notifications(
+                        client,
+                        email_sender,
+                        stop,
+                        delivery_id=args.delivery_id,
+                    )
                 )
 
                 logger.info(
@@ -190,24 +150,17 @@ async def run_worker(args: argparse.Namespace) -> None:
                     pass
 
         finally:
-            for sig in signals:
+            for sig in installed_signals:
                 loop.remove_signal_handler(sig)
 
-            try:
-                await auth.logout()
-
-                logger.info(
-                    "Worker logged out; session file removed"
-                )
-
-            except Exception:
-                logger.warning(
-                    "Worker logout failed; session file "
-                    "retained for restart"
-                )
+            logger.info(
+                "Delivery worker stopped"
+            )
 
 
-async def main(args: argparse.Namespace) -> None:
+async def main(
+    args: argparse.Namespace,
+) -> None:
     try:
         await run_worker(args)
     finally:
@@ -230,18 +183,15 @@ if __name__ == "__main__":
         help="Process only this delivery job",
     )
 
-    parser.add_argument(
-        "--session-file",
-        type=Path,
-        default=Path(
-            ".runtime/delivery-worker-session.json"
-        ),
-    )
-
     args = parser.parse_args()
 
-    if args.delivery_id is not None and not args.once:
-        parser.error("--delivery-id requires --once")
+    if (
+        args.delivery_id is not None
+        and not args.once
+    ):
+        parser.error(
+            "--delivery-id requires --once"
+        )
 
     logging.basicConfig(level=logging.INFO)
 
@@ -249,7 +199,9 @@ if __name__ == "__main__":
         asyncio.run(main(args))
 
     except KeyboardInterrupt:
-        logger.info("Delivery worker stopped")
+        logger.info(
+            "Delivery worker stopped"
+        )
 
     except Exception:
         logger.exception(

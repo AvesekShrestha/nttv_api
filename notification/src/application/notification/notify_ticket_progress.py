@@ -12,7 +12,6 @@ from src.application.shared.ticket_client_interface import (
     TicketClientInterface,
 )
 
-
 TicketProgressEventType = Literal[
     "ticket.acknowledged",
     "ticket.completed",

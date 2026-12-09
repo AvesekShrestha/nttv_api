@@ -2,7 +2,6 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
-
 NonEmptyStr = Annotated[str, Field(min_length=1)]
 
 

@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
@@ -36,7 +36,7 @@ async def deliver_auth_email(
                     event_id=event_id,
                     event_type=event_type,
                     status="PENDING",
-                    created_at=datetime.now(timezone.utc),
+                    created_at=datetime.now(UTC),
                     sent_at=None,
                 )
                 .on_conflict_do_nothing(
@@ -78,7 +78,7 @@ async def deliver_auth_email(
             )
 
             receipt.status = "SENT"
-            receipt.sent_at = datetime.now(timezone.utc)
+            receipt.sent_at = datetime.now(UTC)
 
         # The transaction has committed successfully here.
         logger.info(

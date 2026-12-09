@@ -35,8 +35,7 @@ class TicketProgressHandler:
         self.source_topic = source_topic
 
         self.event_model: (
-            type[TicketAcknowledgeEvent]
-            | type[TicketCompletedEvent]
+            type[TicketAcknowledgeEvent | TicketCompletedEvent]
         )
 
         if event_type == "ticket.acknowledged":

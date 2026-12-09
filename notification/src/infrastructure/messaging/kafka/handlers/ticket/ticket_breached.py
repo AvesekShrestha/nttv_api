@@ -29,7 +29,10 @@ class TicketBreachedHandler:
         self.ticket_client = TicketClient(http_client)
         self.source_topic = source_topic
 
-    async def __call__(self, payload: dict[str, Any]) -> None:
+    async def __call__(
+        self,
+        payload: dict[str, Any],
+    ) -> None:
         event = TicketBreachedEvent.model_validate(payload)
 
         async with SessionLocal() as session:
@@ -48,12 +51,18 @@ class TicketBreachedHandler:
                 occurred_at=event.occurred_at,
                 ticket_id=event.data.ticket_id,
                 assignment_id=event.data.assignment_id,
+                sla_type=event.data.sla_type,
+                agent_id=event.data.agent_id,
+                team_id=event.data.team_id,
+                deadline_at=event.data.deadline_at,
                 source_topic=self.source_topic,
             )
 
         logger.info(
-            "Ticket breach %s: event_id=%s topic=%s",
+            "Ticket breach %s: event_id=%s "
+            "sla_type=%s ticket_id=%s",
             "saved" if saved else "already processed",
             event.id,
-            self.source_topic,
+            event.data.sla_type,
+            event.data.ticket_id,
         )

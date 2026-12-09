@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from src.application.dto.inbox_notification_dto import (
     InboxRecipient,
@@ -28,9 +29,15 @@ class NotifyTicketBreached:
         occurred_at: datetime,
         ticket_id: str,
         assignment_id: str,
+        sla_type: Literal["ACKNOWLEDGMENT", "RESOLUTION"],
+        agent_id: str | None,
+        team_id: str | None,
+        deadline_at: datetime,
         source_topic: str = "ticket.events",
     ) -> bool:
-        ticket = await self.ticket_client.get_ticket(ticket_id)
+        ticket = await self.ticket_client.get_ticket(
+            ticket_id
+        )
 
         assignment = await self.ticket_client.get_assignment(
             assignment_id
@@ -50,52 +57,80 @@ class NotifyTicketBreached:
                     or agent.can_claim
                 )
 
-        if not eligibility:
-            raise ValueError(
-                "Assignment has no recipient agents"
-            )
-
+        # Prefer the agent recorded when the breach occurred.
         owner_id = (
-            assignment.responsible_agent_id
+            agent_id
+            or assignment.responsible_agent_id
             or assignment.primary_agent_id
         )
 
-        if owner_id is not None and owner_id not in eligibility:
+        if owner_id is not None:
+            eligibility.setdefault(owner_id, False)
+
+        if not eligibility:
             raise ValueError(
-                "Responsible or primary agent is missing from recipients"
+                "Assignment has no notification recipients"
+            )
+
+        if sla_type == "ACKNOWLEDGMENT":
+            title = "Acknowledgment SLA breached"
+            explanation = (
+                "The acknowledgment deadline for this "
+                "assignment was missed."
+            )
+            action = (
+                "Please review and acknowledge the ticket "
+                "if it still requires acknowledgment."
+            )
+        else:
+            title = "Resolution SLA breached"
+            explanation = (
+                "The resolution deadline for this "
+                "assignment was missed."
+            )
+            action = (
+                "Please review the ticket and update "
+                "its resolution progress."
             )
 
         recipients = []
 
-        for agent_id, can_claim in sorted(eligibility.items()):
+        for recipient_id, can_claim in sorted(
+            eligibility.items()
+        ):
             requires_action = (
-                agent_id == owner_id
+                recipient_id == owner_id
                 if owner_id is not None
                 else can_claim
             )
 
-            message = (
-                "An SLA deadline has been breached "
-                "for a ticket in your assignment."
-            )
+            message_parts = [explanation]
 
             if requires_action:
-                message += (
-                    "\nPlease review the ticket "
-                    "and take the appropriate action."
+                message_parts.append(action)
+
+            message_parts.extend(
+                [
+                    "",
+                    f"Ticket: {ticket.title}",
+                    f"Ticket ID: {ticket.id}",
+                    f"Assignment ID: {assignment.id}",
+                    f"SLA type: {sla_type}",
+                    f"Deadline: {deadline_at.isoformat()}",
+                    f"Detected at: {occurred_at.isoformat()}",
+                ]
+            )
+
+            if team_id:
+                message_parts.append(
+                    f"Team ID: {team_id}"
                 )
 
             recipients.append(
                 InboxRecipient(
-                    user_id=agent_id,
-                    title="Ticket SLA breached",
-                    message=(
-                        f"{message}\n\n"
-                        f"Ticket: {ticket.title}\n"
-                        f"Ticket ID: {ticket.id}\n"
-                        f"Assignment ID: {assignment.id}\n"
-                        f"Event time: {occurred_at.isoformat()}"
-                    ),
+                    user_id=recipient_id,
+                    title=title,
+                    message="\n".join(message_parts),
                     requires_action=requires_action,
                     send_email=requires_action,
                 )
