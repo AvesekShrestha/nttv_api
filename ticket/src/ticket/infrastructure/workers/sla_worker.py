@@ -114,6 +114,7 @@ class SLABreachWorker:
         query = AssignmentQueryDTO(
             resolution_sla_breached=True,
             resolution_sla_breached_recorded=False,
+            status="IN_PROGRESS"
         )
 
         assignments : PaginatedResponse[AssignmentAggregate] = await self.assignment_repository.get_all(query=query)

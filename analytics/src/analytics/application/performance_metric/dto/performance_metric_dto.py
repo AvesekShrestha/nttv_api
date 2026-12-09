@@ -1,57 +1,52 @@
-from pydantic import BaseModel, ConfigDict
+from datetime import date
+
+from pydantic import BaseModel, ConfigDict, model_validator
 
 
 class PerformanceMetricQueryDTO(BaseModel):
+
     model_config = ConfigDict(frozen=True)
 
     dimension_type: str
     dimension_id: str
 
+    start_date: date | None = None
+    end_date: date | None = None
 
-class PerformanceMetricResponseDTO(BaseModel):
+    @model_validator(mode="after")
+    def validate_date_range(self):
+
+        if self.start_date is None and self.end_date is None:
+            return self
+
+        if self.start_date is None or self.end_date is None:
+            raise ValueError(
+                "Both start_date and end_date must be provided together"
+            )
+
+        if self.start_date > self.end_date:
+            raise ValueError(
+                "start_date cannot be greater than end_date"
+            )
+
+        return self
+
+class PerformanceMetricDTO(BaseModel):
+
+    model_config = ConfigDict(frozen=True)
+
     id: str
     dimension_type: str
     dimension_id: str
 
-    # Ticket counters
     tickets_received: int
     tickets_acknowledged: int
     tickets_resolved: int
     tickets_forwarded: int
     tickets_escalated: int
 
-    # Acknowledgment SLA
     acknowledgment_sla_eligible: int
     acknowledgment_sla_breached: int
 
-    # Resolution SLA
     resolution_sla_eligible: int
     resolution_sla_breached: int
-
-    # Duration metrics
-    total_acknowledgment_seconds: int
-    total_resolution_seconds: int
-
-
-class PerformanceMetricSummaryResponseDTO(BaseModel):
-    dimension_type: str
-    dimension_id: str
-
-    # Ticket counters
-    total_tickets_received: int
-    total_tickets_acknowledged: int
-    total_tickets_resolved: int
-    total_tickets_forwarded: int
-    total_tickets_escalated: int
-
-    # Acknowledgment SLA
-    total_acknowledgment_sla_eligible: int
-    total_acknowledgment_sla_breached: int
-
-    # Resolution SLA
-    total_resolution_sla_eligible: int
-    total_resolution_sla_breached: int
-
-    # Average durations
-    avg_acknowledgment_seconds: float
-    avg_resolution_seconds: float

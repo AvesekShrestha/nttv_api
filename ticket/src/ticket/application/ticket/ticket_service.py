@@ -207,6 +207,7 @@ class TicketService(ITicketService) :
             created_at=now
         )
 
+        await self.assignment_repository.update(assignment)
         await self.ticket_repository.update(ticket)
 
         event_data : TicketCompletedEvent = TicketCompletedEvent(

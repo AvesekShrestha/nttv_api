@@ -48,7 +48,7 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,
-        default=True,
+        default=False,
     )
 
     created_at: Mapped[datetime] = mapped_column(

@@ -25,8 +25,6 @@ class PerformanceMetricMapper:
             acknowledgment_sla_breached=entity.acknowledgment_sla_breached,
             resolution_sla_eligible=entity.resolution_sla_eligible,
             resolution_sla_breached=entity.resolution_sla_breached,
-            total_acknowledgment_seconds=entity.total_acknowledgment_seconds,
-            total_resolution_seconds=entity.total_resolution_seconds,
         )
 
     @staticmethod
@@ -47,6 +45,4 @@ class PerformanceMetricMapper:
             acknowledgment_sla_breached=model.acknowledgment_sla_breached,
             resolution_sla_eligible=model.resolution_sla_eligible,
             resolution_sla_breached=model.resolution_sla_breached,
-            total_acknowledgment_seconds=model.total_acknowledgment_seconds,
-            total_resolution_seconds=model.total_resolution_seconds,
         )

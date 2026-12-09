@@ -1,29 +1,33 @@
 from abc import ABC, abstractmethod
-from datetime import datetime
 
 from analytics.application.ticket_analytics.dto.ticket_analytics_query_dto import (
     TicketAnalyticsQueryDTO,
 )
-from analytics.application.ticket_analytics.dto.ticket_analytics_dto import (
-    TicketAnalysisResponseDTO,
+from analytics.application.ticket_analytics.dto.ticket_distribution_query_dto import (
+    TicketDistributionQueryDTO,
 )
-from analytics.domain.events.ticket_created_event import TicketCreatedEvent
-
+from analytics.application.ticket_analytics.dto.ticket_analytics_dto import (
+    TicketAnalyticsDTO,
+    TicketSummaryResponseDTO,
+    TicketDistributionResponseDTO,
+)
 
 class ITicketAnalyticsService(ABC):
 
     @abstractmethod
-    async def save(
+    async def get_ticket_summary(
         self,
-        event_id: str,
-        occurred_at: datetime,
-        payload: TicketCreatedEvent,
-    ) -> None:
+        query: TicketAnalyticsQueryDTO,
+    ) -> TicketSummaryResponseDTO:
         pass
 
     @abstractmethod
-    async def generate_analysis(
+    async def get_ticket_distribution(
         self,
-        query: TicketAnalyticsQueryDTO,
-    ) -> TicketAnalysisResponseDTO:
+        query: TicketDistributionQueryDTO,
+    ) -> TicketDistributionResponseDTO:
+        pass
+
+    @abstractmethod
+    async def get_by_resolved_by(self, query : TicketAnalyticsQueryDTO) -> list[TicketAnalyticsDTO] : 
         pass

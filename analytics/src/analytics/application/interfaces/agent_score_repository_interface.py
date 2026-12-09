@@ -1,46 +1,38 @@
 from abc import ABC, abstractmethod
-from datetime import datetime
 
-from analytics.domain.agent_score.entity.agent_score_entity import (
-    AgentScoreEntity,
+from analytics.application.agent_score.dto.agent_score_dto import (
+    LeaderboardQueryDTO,
+    LeaderboardDTO,
+    AgentScoreHistoryDTO,
+    AgentScoreHistoryQueryDTO,
 )
+from analytics.domain.agent_score.entity.agent_score_entity import AgentScoreEntity
 
 
 class IAgentScoreRepository(ABC):
 
     @abstractmethod
-    async def save(
+    async def get_leaderboard(
         self,
-        score: AgentScoreEntity,
-    ) -> None:
+        query: LeaderboardQueryDTO,
+    ) -> list[LeaderboardDTO]:
         pass
 
     @abstractmethod
-    async def get_by_source_event_id(
-        self,
-        source_event_id: str,
-    ) -> AgentScoreEntity | None:
-        pass
-
-    @abstractmethod
-    async def get_by_agent_id(
+    async def get_agent_score_history(
         self,
         agent_id: str,
-    ) -> list[AgentScoreEntity]:
+        query: AgentScoreHistoryQueryDTO,
+    ) -> AgentScoreHistoryDTO:
         pass
 
     @abstractmethod
-    async def get_by_agent_id_and_date_range(
+    async def get_all_agents_score_history(
         self,
-        agent_id: str,
-        start_date: datetime,
-        end_date: datetime,
-    ) -> list[AgentScoreEntity]:
+        query: AgentScoreHistoryQueryDTO,
+    ) -> list[AgentScoreHistoryDTO]:
         pass
 
     @abstractmethod
-    async def get_total_points_by_agent(
-        self,
-        agent_id: str,
-    ) -> int:
+    async def save(self, entity: AgentScoreEntity) -> None:
         pass

@@ -5,6 +5,7 @@ from sqlalchemy.dialects.postgresql import insert
 from analytics.application.interfaces.performance_metric_repository_interface import (
     IPerformanceMetricRepository,
 )
+from analytics.application.performance_metric.dto.performance_metric_dto import PerformanceMetricDTO, PerformanceMetricQueryDTO
 from analytics.domain.performance_mertic.entity.performance_matric_entity import (
     PerformanceMetricEntity,
 )
@@ -19,32 +20,11 @@ from analytics.application.shared.id_generator_interface import IIdGenerator
 
 class PerformanceMetricRepository(IPerformanceMetricRepository):
 
-    ALLOWED_METRIC_FIELDS = {
-        "tickets_received",
-        "tickets_acknowledged",
-        "tickets_resolved",
-        "tickets_forwarded",
-        "tickets_escalated",
-        "acknowledgment_sla_eligible",
-        "acknowledgment_sla_breached",
-        "resolution_sla_eligible",
-        "resolution_sla_breached",
-        "total_acknowledgment_seconds",
-        "total_resolution_seconds",
-    }
-
-    ALLOWED_DIMENSION_TYPES = {
-        "AGENT",
-        "TEAM",
-    }
-
     def __init__(
         self,
         session: AsyncSession,
-        id_generator: IIdGenerator,
     ) -> None:
         self._session = session
-        self._id_generator = id_generator
 
     async def save(
         self,
@@ -52,7 +32,6 @@ class PerformanceMetricRepository(IPerformanceMetricRepository):
     ) -> None:
 
         model = PerformanceMetricMapper.to_model(metric)
-
         await self._session.merge(model)
         await self._session.flush()
 
@@ -76,57 +55,40 @@ class PerformanceMetricRepository(IPerformanceMetricRepository):
 
         return PerformanceMetricMapper.to_entity(model)
 
-    async def increment_metrics(
+
+    async def get_performance(
         self,
-        dimension_type: str,
-        dimension_id: str,
-        **increments: int,
-    ) -> None:
+        query: PerformanceMetricQueryDTO,
+    ) -> PerformanceMetricDTO | None:
 
-        if dimension_type not in self.ALLOWED_DIMENSION_TYPES:
-            raise ValueError(
-                f"Invalid dimension type: {dimension_type}"
-            )
-
-        if not dimension_id:
-            raise ValueError("Dimension ID cannot be empty")
-
-        if not increments:
-            raise ValueError("At least one metric increment is required")
-
-        invalid_fields = (
-            set(increments.keys()) - self.ALLOWED_METRIC_FIELDS
+        statement = select(PerformanceMetricModel).where(
+            PerformanceMetricModel.dimension_type == query.dimension_type,
+            PerformanceMetricModel.dimension_id == query.dimension_id,
         )
 
-        if invalid_fields:
-            raise ValueError(
-                f"Invalid metric fields: {', '.join(invalid_fields)}"
-            )
+        result = await self._session.execute(statement)
+        model = result.scalar_one_or_none()
 
-        for field, value in increments.items():
-            if isinstance(value, bool) or not isinstance(value, int):
-                raise ValueError(
-                    f"Metric increment for '{field}' must be an integer"
-                )
+        if model is None:
+            return None
 
-            if value < 0:
-                raise ValueError(
-                    f"Metric increment for '{field}' cannot be negative"
-                )
+        return self._to_metric_response(model)
 
-        stmt = insert(PerformanceMetricModel).values(
-            id=self._id_generator.generate_random_id(),
-            dimension_type=dimension_type,
-            dimension_id=dimension_id,
-            **increments,
+    def _to_metric_response(
+        self,
+        model: PerformanceMetricModel,
+    ) -> PerformanceMetricDTO:
+        return PerformanceMetricDTO(
+            id=model.id,
+            dimension_type=model.dimension_type,
+            dimension_id=model.dimension_id,
+            tickets_received=model.tickets_received,
+            tickets_acknowledged=model.tickets_acknowledged,
+            tickets_resolved=model.tickets_resolved,
+            tickets_forwarded=model.tickets_forwarded,
+            tickets_escalated=model.tickets_escalated,
+            acknowledgment_sla_eligible=model.acknowledgment_sla_eligible,
+            acknowledgment_sla_breached=model.acknowledgment_sla_breached,
+            resolution_sla_eligible=model.resolution_sla_eligible,
+            resolution_sla_breached=model.resolution_sla_breached,
         )
-
-        stmt = stmt.on_conflict_do_update(
-            constraint="uq_performance_dimension",
-            set_={
-                field: getattr(PerformanceMetricModel, field) + value
-                for field, value in increments.items()
-            },
-        )
-
-        await self._session.execute(stmt)

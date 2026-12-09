@@ -16,7 +16,7 @@ class TicketAnalyticsEntity(Entity[str]):
         current_status: str,
         created_at: datetime,
         resolved_at: Optional[datetime] = None,
-        resolution_duration_seconds: Optional[int] = None,
+        resolved_by: Optional[str] = None,
     ):
         super().__init__(ticket_id)
 
@@ -26,7 +26,7 @@ class TicketAnalyticsEntity(Entity[str]):
         self._current_status = current_status
         self._created_at = created_at
         self._resolved_at = resolved_at
-        self._resolution_duration_seconds = resolution_duration_seconds
+        self._resolved_by = resolved_by
 
     @staticmethod
     def create(
@@ -37,7 +37,7 @@ class TicketAnalyticsEntity(Entity[str]):
         current_status: str,
         created_at: datetime,
         resolved_at: Optional[datetime] = None,
-        resolution_duration_seconds: Optional[int] = None,
+        resolved_by: Optional[str] = None,
     ) -> "TicketAnalyticsEntity":
 
         return TicketAnalyticsEntity(
@@ -48,8 +48,13 @@ class TicketAnalyticsEntity(Entity[str]):
             current_status=current_status,
             created_at=created_at,
             resolved_at=resolved_at,
-            resolution_duration_seconds=resolution_duration_seconds,
+            resolved_by=resolved_by,
         )
+
+    @property
+    def ticket_id(self) -> str:
+        return self._category_id
+
 
     @property
     def category_id(self) -> str:
@@ -76,11 +81,13 @@ class TicketAnalyticsEntity(Entity[str]):
         return self._resolved_at
 
     @property
-    def resolution_duration_seconds(self) -> Optional[int]:
-        return self._resolution_duration_seconds
+    def resolved_by(self) -> Optional[str]:
+        return self._resolved_by
+
 
     def update_status(self, status: TicketStatus) -> None:
         self._current_status = status.value
 
-    def update_resolution_duration_seconds(self, seconds : int) -> None: 
-        self._resolution_duration_seconds = seconds
+    def mark_completed(self, at : datetime, by : str) -> None : 
+        self._resolved_at = at
+        self._resolved_by=by

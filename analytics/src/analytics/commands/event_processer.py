@@ -1,3 +1,5 @@
+
+
 import asyncio
 import traceback
 
@@ -5,7 +7,6 @@ from analytics.infrastructure.persistence.sqlalchemy.database import session_fac
 from analytics.config.container import container
 from analytics.application.shared.exceptions import ApplicationException
 from analytics.domain.shared.exceptions import DomainException
-
 
 
 async def main() -> None:
@@ -16,11 +17,11 @@ async def main() -> None:
             container.session.override(session)
 
             try:
-                event_ingestion = container.event_processor()
+                event_processor = container.event_processor()
 
-                print("Starting event consumer....")
+                print("Starting event processor....")
 
-                await event_ingestion.start()
+                await event_processor.start()
 
             finally:
                 container.session.reset_override()
@@ -29,12 +30,16 @@ async def main() -> None:
         print(e.message)
 
     except Exception as exc:
-        print(f"Dispatcher failed: {type(exc).__name__}: {exc}")
+        print(
+            f"Dispatcher failed: {type(exc).__name__}: {exc}"
+        )
         traceback.print_exc()
 
 
 if __name__ == "__main__":
     try:
         asyncio.run(main())
+
     except KeyboardInterrupt:
-        print("Event Consumer stopped by user")
+        print("Event processor stopped by user")
+

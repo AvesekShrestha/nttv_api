@@ -9,8 +9,6 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 from analytics.infrastructure.persistence.sqlalchemy.database import Base
 
-
-
 class TicketActivityModel(Base):
     __tablename__ = "ticket_activities"
 

@@ -2,14 +2,14 @@ import asyncio
 import logging
 
 from confluent_kafka import Consumer, KafkaError
-from sqlalchemy.exc import SQLAlchemyError
 
 from analytics.application.analytics_event.analytics_event_service_interface import (
     IAnalyticsEventService,
 )
-from analytics.application.shared.application_exception import ApplicationException
+from analytics.application.shared.unit_of_work_interface import (
+    IUnitOfWork,
+)
 from analytics.domain.events.kafka_event import KafkaEvent
-from analytics.domain.shared.domain_exception import DomainException
 
 logger = logging.getLogger(__name__)
 
@@ -19,9 +19,11 @@ class EventIngestion:
     def __init__(
         self,
         analytics_event_service: IAnalyticsEventService,
+        unit_of_work: IUnitOfWork,
     ) -> None:
 
         self._analytics_event_service = analytics_event_service
+        self._unit_of_work = unit_of_work
 
         self._consumer = Consumer(
             {
@@ -64,18 +66,17 @@ class EventIngestion:
                     raise RuntimeError(f"Kafka error: {error}")
 
                 try:
-                    print("Hello")
                     await self._process_message(message)
 
-                    # Commit only after successful database persistence.
+                    # Commit the database transaction first.
+                    await self._unit_of_work.commit()
+
+                    # Commit the Kafka offset only after DB commit succeeds.
                     await asyncio.to_thread(
                         self._consumer.commit,
                         message=message,
                         asynchronous=False,
                     )
-
-                except (ApplicationException, DomainException) as e:
-                    logger.exception(e.message)
 
                 except Exception:
                     logger.exception(
@@ -85,6 +86,16 @@ class EventIngestion:
                         message.partition(),
                         message.offset(),
                     )
+
+                    try:
+                        await self._unit_of_work.rollback()
+                    except Exception:
+                        logger.exception(
+                            "Failed to rollback ingestion transaction."
+                        )
+
+                    # Do not commit the Kafka offset.
+                    # The event can be consumed again.
                     raise
 
         finally:
@@ -94,15 +105,12 @@ class EventIngestion:
     async def _process_message(self, message) -> None:
 
         payload = message.value()
-        print(payload)
 
         if payload is None:
             raise ValueError("Kafka message payload is empty")
 
         event = KafkaEvent.model_validate_json(payload)
-        print(event)
 
-        print(f"Received event with id : {event.id} and type : {event.event_type}")
         logger.info(
             "Received event: %s | Event ID: %s",
             event.event_type,
@@ -114,8 +122,6 @@ class EventIngestion:
             event_type=event.event_type,
             payload=event.model_dump(mode="json"),
         )
-
-        print("after the register event")
 
         logger.info(
             "Successfully persisted event: %s | Event ID: %s",

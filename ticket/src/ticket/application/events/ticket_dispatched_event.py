@@ -8,9 +8,9 @@ class TicketDispatchedEvent(BaseModel):
 
     assignment_type: str
 
-    team_id: str | None
+    team_id: str
 
-    primary_agent_id: str | None = None
-    responsible_agent_id: str | None = None
+    primary_agent_id: str
+    responsible_agent_id: str
 
     eligible_agent_ids: list[str]
