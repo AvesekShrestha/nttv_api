@@ -12,6 +12,7 @@ from ticket.application.shared.application_exception import ApplicationException
 from ticket.application.shared.date_time_provider_interface import (
     IDateTimeProvider,
 )
+from ticket.config import settings
 from ticket.domain.event.entity.processed_event_entity import ProcessedEventEntity
 from ticket.domain.shared.domain_exception import DomainException
 from ticket.application.shared.unit_of_work_interface import IUnitOfWork
@@ -32,7 +33,7 @@ class Dispatcher:
         self.unit_of_work = unit_of_work
 
         self.consumer = Consumer({
-            "bootstrap.servers": "localhost:9092",
+            "bootstrap.servers": settings.BOOTSTRAP_SERVER,
             "group.id": "ticket-assignment-dispatch",
             "auto.offset.reset": "earliest",
             "enable.auto.commit": False,

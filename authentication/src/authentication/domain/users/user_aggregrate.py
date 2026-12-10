@@ -13,7 +13,7 @@ class UserAggregrate(AggregrateRoot[str]):
     _password: str
     _level: Level | None = None
     _role: UserRole = UserRole.CUSTOMER
-    _is_active: bool = True
+    _is_active: bool = False
     _created_at: datetime | None = None
     _updated_at: datetime | None = None
 
@@ -66,7 +66,7 @@ class UserAggregrate(AggregrateRoot[str]):
             _password=password,
             _role=role,
             _level=level,
-            _is_active=True,
+            _is_active=False,
         )
 
     def change_username(self, username: str) -> None:

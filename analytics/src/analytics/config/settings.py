@@ -14,6 +14,7 @@ class Settings:
         self.ACKNOWLEDGEMENT_POINTS = int(os.environ["ACKNOWLEDGEMENT_POINTS"])
         self.RESOLUTION_POINTS = int(os.environ["RESOLUTION_POINTS"])
         self.MAX_RETRY_ATTEMPTS=int(os.environ["MAX_RETRY_ATTEMPTS"]) | 5
+        self.BOOTSTRAP_SERVER=os.environ["BOOTSTRAP_SERVER"]
 
 
 

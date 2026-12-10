@@ -59,12 +59,11 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_allowed_origins,
-    allow_credentials=False,
-    allow_methods=["GET", "PATCH"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_headers=["*"],
+    allow_methods=["*"],
 )
-
 app.include_router(
     notifications_router,
     prefix="/api/v1",

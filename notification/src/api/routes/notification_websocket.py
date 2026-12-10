@@ -20,8 +20,8 @@ from src.infrastructure.realtime.connection_manager import (
 logger = logging.getLogger(__name__)
 
 router = APIRouter(
-    prefix="/notifications",
-    tags=["Notifications"],
+    prefix="/notification",
+    tags=["Notification"],
 )
 
 AUTH_RECHECK_SECONDS = 30

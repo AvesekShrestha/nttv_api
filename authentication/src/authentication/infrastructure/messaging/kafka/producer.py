@@ -5,11 +5,13 @@ from confluent_kafka.aio import AIOProducer
 from authentication.application.events.kafka_event import KafkaEvent
 from authentication.application.shared.producer_interface import IProducer
 
+from authentication.config import settings
+
 
 class KafkaProducer(IProducer):
     def __init__(self) -> None:
         config = {
-            "bootstrap.servers": "localhost:9092",
+            "bootstrap.servers": settings.BOOTSTRAP_SERVER,
             "client.id": socket.gethostname(),
             "acks": "all",
         }

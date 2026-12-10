@@ -4,12 +4,13 @@ from confluent_kafka.aio import AIOProducer
 
 from ticket.application.events.kafka_event import KafkaEvent
 from ticket.application.shared.producer_interface import IProducer
+from ticket.config import settings
 
 
 class KafkaProducer(IProducer):
     def __init__(self) -> None:
         config = {
-            "bootstrap.servers": "localhost:9092",
+            "bootstrap.servers": settings.BOOTSTRAP_SERVER,
             "client.id": socket.gethostname(),
             "acks": "all",
         }

@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     kafka_max_retries: int = 3
     kafka_retry_delay_seconds: float = 5.0
     delivery_worker_interval: int = 60
+    jwt_secret_key: str = Field(validation_alias="JWT_SECRET_KEY")
     ticket_service_url: str = Field(
         validation_alias="TICKET_SERVICE_URL",
     )

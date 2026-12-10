@@ -9,6 +9,7 @@ from analytics.application.analytics_event.analytics_event_service_interface imp
 from analytics.application.shared.unit_of_work_interface import (
     IUnitOfWork,
 )
+from analytics.config import settings
 from analytics.domain.events.kafka_event import KafkaEvent
 
 logger = logging.getLogger(__name__)
@@ -27,7 +28,7 @@ class EventIngestion:
 
         self._consumer = Consumer(
             {
-                "bootstrap.servers": "localhost:9092",
+                "bootstrap.servers": settings.BOOTSTRAP_SERVER,
                 "group.id": "ticket-analytics-ingestion",
                 "enable.auto.commit": False,
                 "enable.auto.offset.store": False,

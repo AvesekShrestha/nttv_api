@@ -13,12 +13,12 @@ from src.application.interfaces.inbox_access_repository_interface import (
 )
 
 router = APIRouter(
-    prefix="/notifications",
-    tags=["Notifications"],
+    prefix="/notification",
+    tags=["Notification"],
 )
 
 
-@router.get("", response_model=NotificationListResponse)
+@router.get("/", response_model=NotificationListResponse)
 async def list_notifications(
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),

@@ -1,7 +1,7 @@
 import secrets
 from datetime import UTC, datetime
 
-from analytics.application.shared.id_generator_interface import IIdGenerator
+from src.application.shared.id_generator_interface import IIdGenerator
 
 
 class IdGenerator(IIdGenerator):

@@ -146,8 +146,6 @@ class AuthService(IAuthService):
         ):
             raise InvalidPassword("Invalid email or password")
 
-        if not user.is_active:
-            raise InactiveUser("User account is inactive")
 
         now = self._datetime_provider.now()
         jwt_payload : JWTPayload = JWTPayload(
