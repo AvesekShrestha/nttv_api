@@ -9,33 +9,24 @@ description = "Notification microservice for the NTC Ticket Management System"
 requires-python = ">=3.12"
 
 dependencies = [
-    "fastapi",
-    "uvicorn[standard]",
-    "pydantic-settings",
-    "sqlalchemy[asyncio]>=2.1.2",
-    "asyncpg>=0.31.0",
-    "alembic>=1.20.0",
-    "python-dotenv>=1.2.4",
-    "psycopg[binary]>=3.3.6",
-    "confluent-kafka>=2.16.0",
-    "pydantic[email]>=2.13.5",
-    "aiosmtplib>=5.1.3",
-    "httpx>=0.28.1",
-    "pyjwt>=2.15.1",
+  "fastapi",
+  "uvicorn[standard]",
+  "pydantic-settings",
+  "sqlalchemy[asyncio]>=2.1.2",
+  "asyncpg>=0.31.0",
+  "alembic>=1.20.0",
+  "python-dotenv>=1.2.4",
+  "psycopg[binary]>=3.3.6",
+  "confluent-kafka>=2.16.0",
+  "pydantic[email]>=2.13.5",
+  "aiosmtplib>=5.1.3",
+  "httpx>=0.28.1",
+  "pyjwt>=2.15.1",
+  "dependency-injector>=4.49.1",
 ]
 
 [dependency-groups]
-dev = [
-    "pytest",
-    "httpx",
-    "pytest-asyncio>=1.4.1",
-    "pytest-cov>=7.1.0",
-]
-
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["src*"]
-exclude = ["tests*"]
+dev = ["pytest", "httpx", "pytest-asyncio>=1.4.1", "pytest-cov>=7.1.0"]
 
 [tool.pyright]
 include = ["src", "tests"]

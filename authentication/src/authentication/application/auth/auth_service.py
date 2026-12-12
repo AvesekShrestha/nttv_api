@@ -242,7 +242,12 @@ class AuthService(IAuthService):
             otp_hash=await self._hasher.hash(raw_otp),
         )
 
+        user = await self._user_repository.get_by_email(payload.email)
+
+        if user is None : raise UserNotFound("User doesn't exists")
+
         event_data = OTPResendEvent(
+            user_id=user.id,
             email=payload.email,
             otp=raw_otp,
         )

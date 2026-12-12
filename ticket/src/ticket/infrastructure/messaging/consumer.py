@@ -1,3 +1,5 @@
+import logging
+
 from confluent_kafka import Consumer, KafkaError
 
 from ticket.application.interfaces.processed_event_repository_interface import (
@@ -16,6 +18,9 @@ from ticket.config import settings
 from ticket.domain.event.entity.processed_event_entity import ProcessedEventEntity
 from ticket.domain.shared.domain_exception import DomainException
 from ticket.application.shared.unit_of_work_interface import IUnitOfWork
+
+
+logger = logging.getLogger(__name__)
 
 
 class Dispatcher:
@@ -43,7 +48,7 @@ class Dispatcher:
     async def start(self) -> None:
         self.consumer.subscribe(["ticket.events"])
 
-        print("Assignment dispatch consumer started...")
+        logger.info("Assignment dispatch consumer started. Subscribed to ticket.events.")
 
         try:
             while True:
@@ -69,7 +74,7 @@ class Dispatcher:
                     envelope = KafkaEvent[dict].model_validate_json(payload)
 
                     if envelope.event_type != "ticket.created":
-                        print(f"Ignoring event: {envelope.event_type}")
+                        logger.info("Ignoring event: %s", envelope.event_type)
 
                         self.consumer.commit(
                             message=message,
@@ -81,7 +86,7 @@ class Dispatcher:
                         TicketCreatedEvent
                     ].model_validate_json(payload)
 
-                    print(f"Received ticket.created: {event.id}")
+                    logger.info("Received ticket.created event: %s", event.id)
 
                     # Check idempotency.
                     processed = await self.processed_event_repository.exists(
@@ -89,7 +94,7 @@ class Dispatcher:
                     )
 
                     if processed:
-                        print(f"Event already processed: {event.id}")
+                        logger.info("Event already processed: %s", event.id)
 
                         self.consumer.commit(
                             message=message,
@@ -121,22 +126,23 @@ class Dispatcher:
                         asynchronous=False,
                     )
 
-                    print(f"Successfully processed event: {event.id}")
+                    logger.info("Successfully processed event: %s", event.id)
 
-                except (ApplicationException, DomainException) as exc:
+                except (ApplicationException, DomainException):
                     await self.unit_of_work.rollback()
 
-                    print(f"Event processing failed: {exc}")
+                    logger.exception("Event processing failed")
 
                     # Do not commit the offset.
                     # The message can be processed again.
 
-                except Exception as exc:
+                except Exception:
                     await self.unit_of_work.rollback()
 
-                    print(f"Unexpected consumer error: {exc}")
-
+                    logger.exception("Unexpected consumer error")
                     raise
 
         finally:
+            logger.info("Closing ticket assignment dispatcher consumer.")
             self.consumer.close()
+

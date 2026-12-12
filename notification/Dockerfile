@@ -14,4 +14,4 @@ COPY src/ ./src/
 COPY alembic.ini ./
 COPY alembic/ ./alembic/
 
-CMD ["uv", "run", "uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8004"]
+CMD ["uv", "run", "uvicorn", "src.notification.main:app", "--host", "0.0.0.0", "--port", "8004"]
